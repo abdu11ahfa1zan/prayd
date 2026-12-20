@@ -27,7 +27,7 @@ object Notifier {
         val nm = NotificationManagerCompat.from(c)
         if (!nm.areNotificationsEnabled()) return
         val n = NotificationCompat.Builder(c, CH)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Time for $name")
             .setAutoCancel(true)
             .build()
@@ -67,5 +67,5 @@ class AlarmReceiver : BroadcastReceiver() {
 }
 
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) = Scheduler.scheduleNext(c)
+    override fun onReceive(c: Context, i: Intent) { Scheduler.scheduleNext(c); WidgetUpdater.updateAll(c) }
 }

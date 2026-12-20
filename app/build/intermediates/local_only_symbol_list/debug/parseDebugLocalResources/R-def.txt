@@ -1,0 +1,37 @@
+R_DEF: Internal format may change without notice
+local
+color widget_bg
+color widget_fg
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+drawable ic_notification
+drawable widget_bg_auto
+drawable widget_bg_black
+drawable widget_bg_white
+font inter_bold
+font inter_light
+font inter_medium
+font inter_regular
+id ampm
+id n0
+id n1
+id n2
+id n3
+id n4
+id name
+id place
+id root
+id t0
+id t1
+id t2
+id t3
+id t4
+id time
+layout widget_list_h
+layout widget_list_v
+layout widget_small
+mipmap ic_launcher
+mipmap ic_launcher_round
+style Theme.Prayd
+xml widget_list_info
+xml widget_small_info

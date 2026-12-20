@@ -1,0 +1,4 @@
+com.prayd.app.test.app-androidTest-0 /home/baa/Downloads/Prayd-draft1/Prayd/app/build/generated/res/resValues/androidTest/debug
+com.prayd.app.test.app-mergeDebugAndroidTestResources-1 /home/baa/Downloads/Prayd-draft1/Prayd/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.prayd.app.test.app-mergeDebugAndroidTestResources-2 /home/baa/Downloads/Prayd-draft1/Prayd/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.prayd.app.test.app-debugAndroidTest-3 /home/baa/Downloads/Prayd-draft1/Prayd/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

@@ -1,0 +1,43 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.prayd.app-mergeDebugResources-51:/values-night-v8/values-night-v8.xml",
+            "map": [
+                {
+                    "source": "/home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/res/values-night/colors.xml",
+                    "from": {
+                        "startLines": "2,1",
+                        "startColumns": "4,4",
+                        "startOffsets": "62,16",
+                        "endColumns": "45,45",
+                        "endOffsets": "103,57"
+                    },
+                    "to": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,101",
+                        "endColumns": "45,45",
+                        "endOffsets": "96,142"
+                    }
+                },
+                {
+                    "source": "/home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/res/values-night/themes.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endColumns": "81",
+                        "endOffsets": "93"
+                    },
+                    "to": {
+                        "startLines": "4",
+                        "startColumns": "4",
+                        "startOffsets": "147",
+                        "endColumns": "80",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

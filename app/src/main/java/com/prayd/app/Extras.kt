@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -30,12 +31,38 @@ object Loc {
     fun isOn(c: Context) = hasPerm(c) &&
         LocationManagerCompat.isLocationEnabled(c.getSystemService(LocationManager::class.java))
 
+    /** Google's fused provider first, then plain Android location (works without Google services). */
     @SuppressLint("MissingPermission")
-    fun fetch(c: Context, onLoc: (Location) -> Unit) {
-        if (!isOn(c)) return
-        LocationServices.getFusedLocationProviderClient(c)
-            .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
-            .addOnSuccessListener { it?.let(onLoc) }
+    fun fetch(c: Context, onFail: () -> Unit = {}, onLoc: (Location) -> Unit) {
+        if (!isOn(c)) { onFail(); return }
+        val lm = c.getSystemService(LocationManager::class.java)
+
+        fun platform() {
+            val last = lm.getProviders(true)
+                .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+                .maxByOrNull { it.time }
+            if (last != null) { onLoc(last); return }
+            if (Build.VERSION.SDK_INT >= 30) {
+                val prov = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+                    .firstOrNull { lm.isProviderEnabled(it) }
+                if (prov != null) {
+                    runCatching {
+                        lm.getCurrentLocation(prov, null, ContextCompat.getMainExecutor(c)) { loc ->
+                            if (loc != null) onLoc(loc) else onFail()
+                        }
+                    }.onFailure { onFail() }
+                    return
+                }
+            }
+            onFail()
+        }
+
+        runCatching {
+            LocationServices.getFusedLocationProviderClient(c)
+                .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                .addOnSuccessListener { if (it != null) onLoc(it) else platform() }
+                .addOnFailureListener { platform() }
+        }.onFailure { platform() }
     }
 }
 
