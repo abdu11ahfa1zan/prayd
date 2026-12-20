@@ -1,0 +1,58 @@
+package com.prayd.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+
+object Loc {
+    val perms = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    private fun hasPerm(c: Context) = perms.any {
+        ContextCompat.checkSelfPermission(c, it) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun isOn(c: Context) = hasPerm(c) &&
+        LocationManagerCompat.isLocationEnabled(c.getSystemService(LocationManager::class.java))
+
+    @SuppressLint("MissingPermission")
+    fun fetch(c: Context, onLoc: (Location) -> Unit) {
+        if (!isOn(c)) return
+        LocationServices.getFusedLocationProviderClient(c)
+            .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+            .addOnSuccessListener { it?.let(onLoc) }
+    }
+}
+
+object Billing {
+    /** DRAFT STUB: unlocks instantly. Replace with Play Billing (one-time $1 product "remove_ads") before release. */
+    fun buyRemoveAds(s: Settings) { s.adsRemoved = true }
+}
+
+@Composable
+fun AdBanner() {
+    AndroidView(
+        modifier = Modifier.fillMaxWidth().height(50.dp),
+        factory = { ctx ->
+            AdView(ctx).apply {
+                setAdSize(AdSize.BANNER)
+                adUnitId = "ca-app-pub-3940256099942544/6300978111" // Google TEST banner id
+                loadAd(AdRequest.Builder().build())
+            }
+        })
+}
