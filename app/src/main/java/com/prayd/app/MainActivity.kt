@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -50,8 +49,13 @@ class MainActivity : ComponentActivity() {
         Notifier.createChannel(this)
         Scheduler.scheduleNext(this)
         WidgetUpdater.updateAll(this)
-        if (!s.adsRemoved) MobileAds.initialize(this)   // no ad SDK start-up once ads are removed
+        Billing.start(this, s)
         setContent { PraydApp(s) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Billing.refresh()   // picks up pending purchases that completed, restores and refunds
     }
 }
 
@@ -219,6 +223,11 @@ fun MainShell(s: Settings) {
         if (ok) { Scheduler.scheduleNext(ctx); showNotifyInfo = true }
     }
     val bg = MaterialTheme.colorScheme.background
+    val activity = ctx as? android.app.Activity
+    // Ask for ad consent (where the law requires it) only after setup, and never once ads are removed.
+    LaunchedEffect(s.adsRemoved) {
+        if (!s.adsRemoved && activity != null) Consent.gather(activity)
+    }
 
     ModalNavigationDrawer(
         drawerState = drawer,
@@ -257,11 +266,17 @@ fun MainShell(s: Settings) {
                         fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
                     if (!s.adsRemoved) {
                         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                        MenuRow("Remove ads — \$1") { Billing.buyRemoveAds(s) }
+                        MenuRow(Billing.price?.let { "Remove ads — $it" } ?: "Remove ads") {
+                            activity?.let { Billing.buy(it) }
+                        }
+                        MenuRow("Restore purchase") { Billing.restore(ctx) }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 12.dp))
                     MenuRow("Privacy policy") {
                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                    }
+                    if (!s.adsRemoved && Consent.privacyOptionsRequired) {
+                        MenuRow("Ad privacy choices") { activity?.let { Consent.showPrivacyOptions(it) } }
                     }
                     MenuRow("About and credits") { showAbout = true; scope.launch { drawer.close() } }
                     Spacer(Modifier.height(24.dp))
@@ -282,7 +297,7 @@ fun MainShell(s: Settings) {
                         navigationIconContentColor = MaterialTheme.colorScheme.onBackground),
                 )
             },
-            bottomBar = { if (!s.adsRemoved) Box(Modifier.navigationBarsPadding()) { AdBanner() } },
+            bottomBar = { if (!s.adsRemoved && Consent.adsReady) Box(Modifier.navigationBarsPadding()) { AdBanner() } },
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 if (screen == "qibla") QiblaScreen(s) else TimesScreen(s)

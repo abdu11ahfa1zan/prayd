@@ -21,7 +21,10 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 
-// Edit this before release: where docs/privacy.html is hosted (Google Play needs a public URL).
+// Google TEST banner id. Replace with your own ad unit id before release.
+private const val BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
+
+// Where docs/privacy.html is hosted (Google Play needs a public URL).
 const val PRIVACY_URL = "https://abdu11ahfa1zan.github.io/prayd/"
 
 object Loc {
@@ -69,11 +72,6 @@ object Loc {
     }
 }
 
-object Billing {
-    /** DRAFT STUB: unlocks instantly. Replace with Play Billing (one-time $1 product "remove_ads") before release. */
-    fun buyRemoveAds(s: Settings) { s.adsRemoved = true }
-}
-
 @Composable
 fun AdBanner() {
     AndroidView(
@@ -81,8 +79,9 @@ fun AdBanner() {
         factory = { ctx ->
             AdView(ctx).apply {
                 setAdSize(AdSize.BANNER)
-                adUnitId = "ca-app-pub-3940256099942544/6300978111" // Google TEST banner id
+                adUnitId = BANNER_AD_UNIT_ID
                 loadAd(AdRequest.Builder().build())
             }
-        })
+        },
+        onRelease = { it.destroy() })
 }

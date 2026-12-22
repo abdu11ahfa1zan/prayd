@@ -70,7 +70,7 @@ Widgets use the device font, and refresh at each prayer time and at midnight.
 
 - Your location stays on your phone. It is used to calculate times and Qibla.
 - City search is offline, so what you type never leaves your phone.
-- The free version shows an ad banner (Google AdMob), which collects data under Google's own policies. A one-time purchase to remove ads is planned.
+- The free version shows an ad banner (Google AdMob), which collects data under Google's own policies. A one-time purchase removes ads.
 - Full policy: [docs/privacy.html](docs/privacy.html).
 
 ### A note on accuracy
@@ -84,9 +84,9 @@ Times come from a standard astronomical approximation: Fajr and Isha at 18 degre
 ### Stack
 
 - Kotlin, Jetpack Compose, Material 3
-- Min SDK 26, target SDK 34
-- Android Gradle Plugin 8.5.2, Kotlin 2.0.20, Gradle 8.9, JDK 17
-- Google Play services: Ads and Location
+- Min SDK 26, target SDK 36
+- Android Gradle Plugin 9.4.0, Kotlin 2.3.20, Gradle 9.6.0, JDK 17
+- Google Play services (Ads, Location), UMP consent, Play Billing
 - No other third-party dependencies. Inter is bundled as static font files.
 - Offline city list (about 70,000 places) from GeoNames, CC BY 4.0
 
@@ -104,7 +104,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Use Gradle 8.9 for the wrapper. The newest Gradle releases are too new for AGP 8.5.2.
+Use Gradle 9.6.0 for the wrapper.
 
 ### Project layout
 
@@ -116,7 +116,9 @@ app/src/main/java/com/prayd/app/
   Qibla.kt             Compass screen (sensors, true-north correction)
   Cities.kt            Offline city search over assets/cities.tsv
   Intro.kt             Animated launch intro (logo morphs into the y)
-  Extras.kt            Location helper, ad banner, billing stub
+  Extras.kt            Location helper, ad banner
+  Consent.kt           Ad consent (UMP)
+  Billing.kt           Remove-ads purchase
   Notifications.kt     Notification channel, alarm scheduler, boot receiver
   Widgets.kt           Both widget providers and the RemoteViews builder
 app/src/main/res/
@@ -144,11 +146,10 @@ licenses/              Third-party licenses (Inter, SIL OFL 1.1)
 
 ### Configuration before release
 
-- **AdMob:** the manifest and `Extras.kt` use Google's *test* IDs. Replace both with your own.
-- **Remove ads:** `Billing.buyRemoveAds` is a **stub** that unlocks immediately. Implement Play Billing with a one-time product (planned price: $1) before shipping.
+- **AdMob:** the manifest and `BANNER_AD_UNIT_ID` in `Extras.kt` use Google's *test* IDs. Replace both with your own.
+- **Remove ads:** create a one-time product with id `remove_ads` in Play Console and activate it.
 - **Privacy policy:** fill in the placeholders in `docs/privacy.html`, host it at a public URL (for example GitHub Pages), and set `PRIVACY_URL` in `Extras.kt`.
-- **Target API:** Google Play requires new apps to target Android 16 (API 36). Raise `compileSdk` and `targetSdk` (and upgrade the Android Gradle plugin and Gradle) before submitting.
-- **EEA and UK users:** Google requires a consent form (UMP) before serving ads there. Not implemented yet.
+- **Consent:** create and publish a consent message in AdMob under Privacy & messaging.
 - **Signing:** create a release keystore and keep it out of git (`*.jks` and `*.keystore` are in `.gitignore`).
 
 ### Permissions
