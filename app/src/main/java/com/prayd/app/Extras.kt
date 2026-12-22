@@ -22,7 +22,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 
 // Edit this before release: where docs/privacy.html is hosted (Google Play needs a public URL).
-const val PRIVACY_URL = "https://YOUR-USERNAME.github.io/Prayd/privacy.html"
+const val PRIVACY_URL = "https://abdu11ahfa1zan.github.io/prayd/"
 
 object Loc {
     val perms = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
