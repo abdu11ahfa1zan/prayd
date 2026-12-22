@@ -1,11 +1,15 @@
 package com.prayd.app
 
 import android.Manifest
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -19,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,11 +45,12 @@ import java.time.format.DateTimeFormatter
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val s = Settings(this)
         Notifier.createChannel(this)
         Scheduler.scheduleNext(this)
         WidgetUpdater.updateAll(this)
-        MobileAds.initialize(this)
+        if (!s.adsRemoved) MobileAds.initialize(this)   // no ad SDK start-up once ads are removed
         setContent { PraydApp(s) }
     }
 }
@@ -83,9 +89,14 @@ private fun typo(f: FontFamily): Typography {
 @Composable
 fun PraydApp(s: Settings) {
     val family = if (s.font == 0) InterFamily else FontFamily.Default
+    var introDone by rememberSaveable { mutableStateOf(false) }   // plays on every launch
     MaterialTheme(colorScheme = scheme(isSystemInDarkTheme()), typography = typo(family)) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-            if (!s.setupDone) Onboarding(s) else MainShell(s)
+            when {
+                !introDone -> Intro { introDone = true }
+                !s.setupDone -> Onboarding(s)
+                else -> MainShell(s)
+            }
         }
     }
 }
@@ -114,7 +125,7 @@ fun Onboarding(s: Settings) {
         } else city = true
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(32.dp),
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(32.dp),
         verticalArrangement = Arrangement.Center) {
         if (step == 0) {
             Text("Welcome to Prayd", fontSize = 28.sp, fontWeight = FontWeight.Light)
@@ -150,31 +161,44 @@ fun Onboarding(s: Settings) {
 
 @Composable
 fun CitySearch(onPick: (Place) -> Unit) {
-    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     var q by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Place>>(emptyList()) }
-    var msg by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    val search: () -> Unit = {
-        if (q.isNotBlank() && !busy) {
-            busy = true; msg = ""
-            scope.launch {
-                val r = Geo.search(q.trim())
-                busy = false
-                if (r == null) msg = "Couldn't reach the internet"
-                else { results = r; if (r.isEmpty()) msg = "City not found" }
-            }
-        }
-    }
+    var custom by remember { mutableStateOf(false) }
+    LaunchedEffect(q) { results = Cities.search(ctx, q) }   // offline, instant
     Column {
-        OutlinedTextField(q, { q = it }, label = { Text("City") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { search() }))
-        TextButton(onClick = search) { Text(if (busy) "Searching…" else "Search") }
-        if (msg.isNotEmpty()) Text(msg, fontSize = 13.sp)
+        OutlinedTextField(q, { q = it }, label = { Text("City") }, singleLine = true)
         results.forEach { p ->
             Text(p.name, modifier = Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 12.dp))
         }
+        if (q.trim().length >= 2 && results.isEmpty()) Text("No match", fontSize = 13.sp)
+        TextButton(onClick = { custom = !custom }) { Text("City not included?") }
+        if (custom) CustomCoords(onPick)
+    }
+}
+
+@Composable
+fun CustomCoords(onPick: (Place) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var lat by remember { mutableStateOf("") }
+    var lon by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf("") }
+    Column {
+        Text("Enter your own coordinates in decimal degrees, for example 24.8608 and 67.0104. " +
+            "Use a minus sign for south or west.", fontSize = 12.sp)
+        OutlinedTextField(name, { name = it }, label = { Text("Place name (optional)") }, singleLine = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(lat, { lat = it }, label = { Text("Latitude") }, singleLine = true, modifier = Modifier.weight(1f))
+            OutlinedTextField(lon, { lon = it }, label = { Text("Longitude") }, singleLine = true, modifier = Modifier.weight(1f))
+        }
+        TextButton(onClick = {
+            val a = lat.trim().replace(',', '.').toDoubleOrNull()
+            val o = lon.trim().replace(',', '.').toDoubleOrNull()
+            if (a == null || o == null || a < -90.0 || a > 90.0 || o < -180.0 || o > 180.0)
+                err = "Latitude must be between -90 and 90, longitude between -180 and 180."
+            else onPick(Place(name.trim().ifBlank { "Custom location" }, a, o))
+        }) { Text("Use these coordinates") }
+        if (err.isNotEmpty()) Text(err, fontSize = 12.sp)
     }
 }
 
@@ -188,9 +212,11 @@ fun MainShell(s: Settings) {
     val scope = rememberCoroutineScope()
     var screen by remember { mutableStateOf("times") }
     var showLoc by remember { mutableStateOf(false) }
+    var showNotifyInfo by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         s.notify = ok
-        if (ok) Scheduler.scheduleNext(ctx)
+        if (ok) { Scheduler.scheduleNext(ctx); showNotifyInfo = true }
     }
     val bg = MaterialTheme.colorScheme.background
 
@@ -225,12 +251,19 @@ fun MainShell(s: Settings) {
                         else if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
                                 ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                             notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        else { s.notify = true; Scheduler.scheduleNext(ctx) }
+                        else { s.notify = true; Scheduler.scheduleNext(ctx); showNotifyInfo = true }
                     }
+                    Text("Reminders can be delayed by battery saver, Do Not Disturb or phone-maker battery limits.",
+                        fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
                     if (!s.adsRemoved) {
                         HorizontalDivider(Modifier.padding(vertical = 12.dp))
                         MenuRow("Remove ads — \$1") { Billing.buyRemoveAds(s) }
                     }
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                    MenuRow("Privacy policy") {
+                        runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }
+                    }
+                    MenuRow("About and credits") { showAbout = true; scope.launch { drawer.close() } }
                     Spacer(Modifier.height(24.dp))
                 }
             }
@@ -249,7 +282,7 @@ fun MainShell(s: Settings) {
                         navigationIconContentColor = MaterialTheme.colorScheme.onBackground),
                 )
             },
-            bottomBar = { if (!s.adsRemoved) AdBanner() },
+            bottomBar = { if (!s.adsRemoved) Box(Modifier.navigationBarsPadding()) { AdBanner() } },
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 if (screen == "qibla") QiblaScreen(s) else TimesScreen(s)
@@ -257,6 +290,8 @@ fun MainShell(s: Settings) {
         }
     }
     if (showLoc) LocationDialog(s) { showLoc = false }
+    if (showNotifyInfo) NotifyInfoDialog { showNotifyInfo = false }
+    if (showAbout) AboutDialog { showAbout = false }
 }
 
 @Composable
@@ -346,6 +381,53 @@ fun LocationDialog(s: Settings, onDone: () -> Unit) {
                     Scheduler.scheduleNext(ctx); WidgetUpdater.updateAll(ctx); onDone()
                 }
             }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text("Close") } },
+    )
+}
+
+
+@Composable
+fun NotifyInfoDialog(onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val needExact = Build.VERSION.SDK_INT >= 31 &&
+        !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    AlertDialog(
+        onDismissRequest = onDone,
+        containerColor = MaterialTheme.colorScheme.background,
+        title = { Text("Reminders can be delayed") },
+        text = {
+            Text("Android and some phone makers delay or block background alerts to save battery. " +
+                "Prayd can't prevent this, so a reminder may arrive late or not at all. " +
+                "Please don't rely on it alone for prayer times.\n\n" +
+                if (needExact) "For on-time reminders, allow exact alarms for Prayd."
+                else "For best results, set Prayd's battery usage to Unrestricted in your phone's app settings.")
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val uri = Uri.parse("package:" + ctx.packageName)
+                val i = if (needExact) Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, uri)
+                        else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+                runCatching { ctx.startActivity(i) }
+                onDone()
+            }) { Text(if (needExact) "Open settings" else "App settings") }
+        },
+        dismissButton = { TextButton(onClick = onDone) { Text("OK") } },
+    )
+}
+
+@Composable
+fun AboutDialog(onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: ""
+    AlertDialog(
+        onDismissRequest = onDone,
+        containerColor = MaterialTheme.colorScheme.background,
+        title = { Text("Prayd $version") },
+        text = {
+            Text("Prayer times are calculated on your phone.\n\n" +
+                "City data: GeoNames (geonames.org), licensed CC BY 4.0, via github.com/joelacus/world-cities.\n\n" +
+                "Font: Inter, SIL Open Font License 1.1.")
         },
         confirmButton = { TextButton(onClick = onDone) { Text("Close") } },
     )

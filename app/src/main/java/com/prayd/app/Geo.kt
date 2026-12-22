@@ -7,7 +7,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-data class Place(val name: String, val lat: Double, val lon: Double)
 
 object Geo {
     /** City name -> up to 5 matches. Returns null on network failure, empty list if nothing matched. */

@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-47:12
-INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-47:12
-INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-47:12
-INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-47:12
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-50:12
+INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-50:12
+INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-50:12
+INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:2:1-50:12
 MERGED from [androidx.compose.material3:material3-android:1.3.0] /home/baa/.gradle/caches/9.6.0/transforms/440cd4b1c09a150fde9e4598e62118e3/transformed/material3-release/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.compose.material:material-ripple-android:1.7.0] /home/baa/.gradle/caches/9.6.0/transforms/a563ff6d51c53f01de437183a8a90fd9/transformed/material-ripple-release/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.compose.foundation:foundation-android:1.7.0] /home/baa/.gradle/caches/9.6.0/transforms/0b04145de64e00c8d21c4063ca76893f/transformed/foundation-release/AndroidManifest.xml:2:1-7:12
@@ -122,8 +122,8 @@ REJECTED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/
 	android:name
 		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:9:22-78
 application
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:11:5-46:19
-INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:11:5-46:19
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:11:5-49:19
+INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:11:5-49:19
 MERGED from [com.google.android.gms:play-services-location:21.3.0] /home/baa/.gradle/caches/9.6.0/transforms/57e85eb0de78743e5283bd375a6d04a1/transformed/play-services-location-21.3.0/AndroidManifest.xml:6:5-20
 MERGED from [com.google.android.gms:play-services-location:21.3.0] /home/baa/.gradle/caches/9.6.0/transforms/57e85eb0de78743e5283bd375a6d04a1/transformed/play-services-location-21.3.0/AndroidManifest.xml:6:5-20
 MERGED from [com.google.android.gms:play-services-ads-lite:23.3.0] /home/baa/.gradle/caches/9.6.0/transforms/412f0f23022fe1092d132d34af133457/transformed/play-services-ads-lite-23.3.0/AndroidManifest.xml:53:5-93:19
@@ -207,13 +207,13 @@ ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.x
 	android:name
 		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:27:19-53
 receiver#com.prayd.app.BootReceiver
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:28:9-33:20
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:28:9-36:20
 	android:exported
 		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:28:48-71
 	android:name
 		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:28:19-47
-intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.MY_PACKAGE_REPLACED
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:29:13-32:29
+intent-filter#action:name:android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED+action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.MY_PACKAGE_REPLACED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:29:13-35:29
 action#android.intent.action.BOOT_COMPLETED
 ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:30:17-79
 	android:name
@@ -222,34 +222,46 @@ action#android.intent.action.MY_PACKAGE_REPLACED
 ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:31:17-84
 	android:name
 		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:31:25-81
+action#android.intent.action.TIME_SET
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:32:17-73
+	android:name
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:32:25-70
+action#android.intent.action.TIMEZONE_CHANGED
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:33:17-81
+	android:name
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:33:25-78
+action#android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:17-107
+	android:name
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:25-104
 receiver#com.prayd.app.SmallWidget
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:9-39:20
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:37:9-42:20
 	android:label
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:47-74
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:37:47-74
 	android:exported
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:75-98
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:37:75-98
 	android:name
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:34:19-46
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:37:19-46
 intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:35:13-37:29
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:38:13-40:29
 action#android.appwidget.action.APPWIDGET_UPDATE
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:36:17-84
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:39:17-84
 	android:name
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:36:25-81
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:39:25-81
 meta-data#android.appwidget.provider
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:38:13-110
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:41:13-110
 	android:resource
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:38:66-107
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:41:66-107
 	android:name
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:38:24-65
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:41:24-65
 receiver#com.prayd.app.ListWidget
-ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:40:9-45:20
+ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:43:9-48:20
 	android:label
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:40:46-73
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:43:46-73
 	android:exported
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:40:74-97
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:43:74-97
 	android:name
-		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:40:19-45
+		ADDED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml:43:19-45
 uses-sdk
 INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/baa/Downloads/Prayd-draft1/Prayd/app/src/main/AndroidManifest.xml
@@ -702,14 +714,6 @@ ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/tra
 		ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:111:13-88
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED+action:name:android.intent.action.TIMEZONE_CHANGED+action:name:android.intent.action.TIME_SET
 ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:116:13-120:29
-action#android.intent.action.TIME_SET
-ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:118:17-73
-	android:name
-		ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:118:25-70
-action#android.intent.action.TIMEZONE_CHANGED
-ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:119:17-81
-	android:name
-		ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:119:25-78
 receiver#androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
 ADDED from [androidx.work:work-runtime:2.7.0] /home/baa/.gradle/caches/9.6.0/transforms/918c166de6daa8ecb18b49163bda1381/transformed/work-runtime-2.7.0/AndroidManifest.xml:122:9-131:20
 	android:enabled

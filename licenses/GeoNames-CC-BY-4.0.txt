@@ -1,0 +1,9 @@
+City data in app/src/main/assets/cities.tsv comes from GeoNames (https://www.geonames.org/),
+through the "world-cities" list by joelacus (https://github.com/joelacus/world-cities),
+reduced to name, country, latitude and longitude.
+
+GeoNames data is licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+Attribution is shown in the app (menu > About and credits) and in README.md.
+Changes made: dropped all columns except name, country, latitude, longitude; rounded
+coordinates to 4 decimals; removed exact duplicates; added the aliases Mecca, Makka, Medina, Madina.

@@ -11,6 +11,8 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 object Notifier {
     private const val CH = "prayers"
@@ -41,21 +43,38 @@ object Scheduler {
             Intent(c, AlarmReceiver::class.java).putExtra("p", name),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    fun cancel(c: Context) =
-        c.getSystemService(AlarmManager::class.java).cancel(pi(c, null))
+    /** Daily safety net: re-arms everything even if a prayer alarm was lost. */
+    private fun rearmPi(c: Context): PendingIntent =
+        PendingIntent.getBroadcast(c, 2,
+            Intent(c, BootReceiver::class.java).setAction("com.prayd.app.REARM"),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    fun cancel(c: Context) {
+        val am = c.getSystemService(AlarmManager::class.java)
+        am.cancel(pi(c, null))
+        am.cancel(rearmPi(c))
+    }
 
     /** Sets one alarm for the next upcoming prayer. The receiver calls this again after firing. */
     fun scheduleNext(c: Context) {
         val s = Settings(c)
         if (!s.notify) return cancel(c)
-        val (prayer, time) = PrayerCalc.next(s) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
-        val ms = time.toInstant().toEpochMilli()
-        val p = pi(c, prayer.label)
-        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
-        else
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+
+        PrayerCalc.next(s)?.let { (prayer, time) ->
+            val ms = time.toInstant().toEpochMilli()
+            val p = pi(c, prayer.label)
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+            else
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, p)
+        }
+
+        val zone = ZoneId.systemDefault()
+        val now = ZonedDateTime.now(zone)
+        var at = now.toLocalDate().atTime(3, 0).atZone(zone)
+        if (!at.isAfter(now)) at = at.plusDays(1)
+        am.setAndAllowWhileIdle(AlarmManager.RTC, at.toInstant().toEpochMilli(), rearmPi(c))
     }
 }
 
@@ -66,6 +85,10 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
+/** Runs after reboot, app update, clock or timezone change, exact-alarm permission change, and the daily re-arm. */
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) { Scheduler.scheduleNext(c); WidgetUpdater.updateAll(c) }
+    override fun onReceive(c: Context, i: Intent) {
+        Scheduler.scheduleNext(c)
+        WidgetUpdater.updateAll(c)
+    }
 }
